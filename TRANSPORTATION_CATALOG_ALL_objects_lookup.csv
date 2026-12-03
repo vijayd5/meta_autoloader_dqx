@@ -1,0 +1,59 @@
+object_type,project,layer,name,identifier,notes
+CATALOG,shared,,transportation,transportation,Transportation catalog - shared by Meta_AutoLoader + transportation-bronze projects
+SCHEMA,shared,bronze,bronze,transportation.bronze,Shared raw layer
+SCHEMA,shared,silver,silver,transportation.silver,Shared silver layer
+SCHEMA,shared,gold,gold,transportation.gold,Shared gold layer
+SCHEMA,Meta_AutoLoader,meta,meta,transportation.meta,Config schema - Meta_AutoLoader only
+VOLUME,Meta_AutoLoader,bronze,_schemas,transportation.bronze._schemas,Auto Loader schema evolution storage (Meta only)
+VOLUME,Meta_AutoLoader,bronze,_checkpoints,transportation.bronze._checkpoints,Streaming checkpoints (Meta only)
+VOLUME,shared,bronze,raw_files,transportation.bronze.raw_files,SHARED - trips/ subfolder read by BOTH projects + SDP dim CSVs (cities/drivers_unique/fares_master/vehicles_3rdparty)
+TABLE,Meta_AutoLoader,bronze,raw_trips,transportation.bronze.raw_trips,150769 rows from 196 trips files (Auto Loader)
+TABLE,Meta_AutoLoader,bronze,quarantine_raw_trips,transportation.bronze.quarantine_raw_trips,73 rows quarantined bad-data rows
+VIEW,Meta_AutoLoader,bronze,v_rescued_quarantine_trips,transportation.bronze.v_rescued_quarantine_trips,Rescued-data lookup view
+TABLE,Meta_AutoLoader,meta,auto_loader_config,transportation.meta.auto_loader_config,3 config rows driving the pipeline
+STREAMING_TABLE,transportation-bronze,bronze,trips_bronze,transportation.bronze.trips_bronze,Auto Loader ST on SAME trips/ folder (shared source with Meta raw_trips)
+MATERIALIZED_VIEW,transportation-bronze,bronze,city,transportation.bronze.city,From transportation_cities.csv
+MATERIALIZED_VIEW,transportation-bronze,bronze,drivers,transportation.bronze.drivers,From drivers_unique.csv
+MATERIALIZED_VIEW,transportation-bronze,bronze,fares,transportation.bronze.fares,From fares_master.csv
+MATERIALIZED_VIEW,transportation-bronze,bronze,vehicles,transportation.bronze.vehicles,From vehicles_3rdparty.csv
+SDP_BACKING,transportation-bronze,bronze,materialization backing tables + event_log,transportation.bronze.__materialization_mat_54ebe209_*,5 backing tables (city drivers fares trips_bronze vehicles) + event_log for SDP pipeline
+STREAMING_TABLE,transportation-bronze,silver,trips_silver,transportation.silver.trips_silver,Cleaned validated trips with CDC upsert
+MATERIALIZED_VIEW,transportation-bronze,silver,city,transportation.silver.city,Silver city
+MATERIALIZED_VIEW,transportation-bronze,silver,dim_calendar,transportation.silver.dim_calendar,Calendar dimension (201 rows)
+MATERIALIZED_VIEW,transportation-bronze,silver,drivers,transportation.silver.drivers,Silver drivers
+MATERIALIZED_VIEW,transportation-bronze,silver,fares,transportation.silver.fares,Silver fares
+MATERIALIZED_VIEW,transportation-bronze,silver,vehicles,transportation.silver.vehicles,Silver vehicles
+SDP_BACKING,transportation-bronze,silver,materialization backing tables,transportation.silver.__materialization_mat_54ebe209_*,6 backing tables (city dim_calendar drivers fares trips_silver vehicles)
+VIEW,transportation-bronze,gold,trips_gold_master_vw,transportation.gold.trips_gold_master_vw,Gold master view
+VIEW,transportation-bronze,gold,city trips views (11),transportation.gold.trips_*_vw,Ahmedabad Bengaluru Chennai Delhi Hyderabad Jaipur Kochi Kolkata Mumbai Pune + master view
+PIPELINE,transportation-bronze,,transportation-bronze,pipeline 54ebe209-5678-464f-a3cf-70a327050244,SDP pipeline - source /Workspace/Users/vijaykumar.oracle@gmail.com/transportation-bronze/
+PIPELINE_FILE,transportation-bronze,bronze,city.py,transportation-bronze/transformations/bronze/city.py,Reads raw_files/transportation_cities.csv
+PIPELINE_FILE,transportation-bronze,bronze,drivers.py,transportation-bronze/transformations/bronze/drivers.py,Reads raw_files/drivers_unique.csv
+PIPELINE_FILE,transportation-bronze,bronze,fares.py,transportation-bronze/transformations/bronze/fares.py,Reads raw_files/fares_master.csv
+PIPELINE_FILE,transportation-bronze,bronze,vehicles.py,transportation-bronze/transformations/bronze/vehicles.py,Reads raw_files/vehicles_3rdparty.csv
+PIPELINE_FILE,transportation-bronze,bronze,trips_brz.py,transportation-bronze/transformations/bronze/trips_brz.py,Auto Loader on SHARED raw_files/trips/ folder
+PIPELINE_FILE,transportation-bronze,bronze,calendar.py,transportation-bronze/transformations/bronze/calendar.py,dim_calendar generator
+PIPELINE_FILE,transportation-bronze,silver,city_slv.py + drivers_slv.py + fares_slv.py + vehicles_slv.py + trips_slv.py,transportation-bronze/transformations/silver/,Silver transformations
+PIPELINE_FILE,transportation-bronze,gold,trips_gold.sql + trip_gold_city_views.sql,transportation-bronze/transformations/gold/,Gold master + 10 city views
+FILE,transportation-bronze,,grants_city_managers.sql,transportation-bronze/grants_city_managers.sql,Grants for city manager views
+FILE,transportation-bronze,maintenance,cleanup_orphan_tables.py,transportation-bronze/maintenance/cleanup_orphan_tables.py,Orphan table cleanup
+NOTEBOOK,transportation-bronze,gold,NB02_city_trips_gold_views,transportation-bronze/transformations/gold/NB02_city_trips_gold_views,City trips gold views notebook
+JOB,Meta_AutoLoader,,Meta AutoLoader Pipeline 01-03,job 276096890814403,6 tasks manual serverless
+JOB_TASK,Meta_AutoLoader,1,bronze_ingest,job 276096890814403,Notebook 01_bronze_ingest
+JOB_TASK,Meta_AutoLoader,2,silver_transform_scd,job 276096890814403,Depends on bronze_ingest
+JOB_TASK,Meta_AutoLoader,3,gold_serve_audit,job 276096890814403,Depends on silver_transform_scd
+JOB_TASK,Meta_AutoLoader,4,bronze_run_benchmark,job 276096890814403,Depends on bronze_ingest
+JOB_TASK,Meta_AutoLoader,5,soft_hammer_brz,job 276096890814403,Depends on bronze_ingest
+JOB_TASK,Meta_AutoLoader,6,DQX_QUARANTINE_ROWS,job 276096890814403,Depends on soft_hammer_brz
+NOTEBOOK,Meta_AutoLoader,bronze,01_bronze_ingest,notebooks/01_bronze_ingest.ipynb,Config-driven Auto Loader bronze ingest
+NOTEBOOK,Meta_AutoLoader,silver,02_silver_transform_scd,notebooks/02_silver_transform_scd.py,Silver SCD transform
+NOTEBOOK,Meta_AutoLoader,gold,03_gold_serve_audit,notebooks/03_gold_serve_audit.py,Gold serve + audit
+NOTEBOOK,Meta_AutoLoader,bench,Bronze_Run_Benchmark,notebooks/Bronze_Run_Benchmark.ipynb,Quality gates benchmark
+NOTEBOOK,Meta_AutoLoader,soft_hammer,bronze_soft_hammer_v7.3_fix2,notebooks/bronze_soft_hammer_v7.3_fix2.ipynb,Soft hammer recovery - job target
+NOTEBOOK,Meta_AutoLoader,dqx,DQX_Quarantine_rows,notebooks/DQX_Quarantine_rows.ipynb,DQX profiler + coverage chart
+NOTEBOOK,Meta_AutoLoader,testgen,trips_gen_2026-11-29,notebooks/trips_gen_2026-11-29.ipynb,Test data generator
+NOTEBOOK,Meta_AutoLoader,reference,fix1 + v7-v3 + org_01 + discarded v6/v7/v7-v3,notebooks/,Reference notebook versions
+SEED_SQL,Meta_AutoLoader,setup,00_setup_transportation.sql,seed_data/sql/00_setup_transportation.sql,Catalog + schemas + volumes
+SEED_SQL,Meta_AutoLoader,config,01_auto_loader_config_seed.sql,seed_data/sql/01_auto_loader_config_seed.sql,Config table + 3 rows
+RAW_FILES,shared,bronze,trips files,transportation.bronze.raw_files/trips/,196 files (193 CSV + 3 TSV) - SHARED source for raw_trips AND trips_bronze
+RAW_FILES,transportation-bronze,bronze,dim CSVs,transportation.bronze.raw_files/,transportation_cities + drivers_unique + fares_master + vehicles_3rdparty
