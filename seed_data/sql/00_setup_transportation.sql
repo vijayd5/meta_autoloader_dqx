@@ -1,0 +1,9 @@
+-- Meta_AutoLoader setup: catalog, schemas, volumes
+CREATE CATALOG IF NOT EXISTS transportation;
+CREATE SCHEMA IF NOT EXISTS transportation.bronze;
+CREATE SCHEMA IF NOT EXISTS transportation.silver;
+CREATE SCHEMA IF NOT EXISTS transportation.gold;
+CREATE SCHEMA IF NOT EXISTS transportation.meta;
+CREATE VOLUME IF NOT EXISTS transportation.bronze.raw_files;
+CREATE VOLUME IF NOT EXISTS transportation.bronze._schemas;
+CREATE VOLUME IF NOT EXISTS transportation.bronze._checkpoints;

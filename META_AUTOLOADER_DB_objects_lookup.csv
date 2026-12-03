@@ -1,0 +1,51 @@
+object_type,layer,name,identifier,notes
+CATALOG,,transportation,transportation,Transportation catalog - shared with separate transportation-bronze project
+SCHEMA,bronze,bronze,transportation.bronze,Raw layer - Meta_AutoLoader raw_trips + quarantine + volumes
+SCHEMA,silver,silver,transportation.silver,Silver layer - config target dim_drivers (planned)
+SCHEMA,gold,gold,transportation.gold,Gold layer - config target city_daily_kpis (planned)
+SCHEMA,meta,meta,transportation.meta,Config schema for Meta_AutoLoader
+VOLUME,bronze,_schemas,transportation.bronze._schemas,Auto Loader schema evolution storage
+VOLUME,bronze,_checkpoints,transportation.bronze._checkpoints,Streaming checkpoints (raw_trips valid + quarantine)
+VOLUME,bronze,raw_files,transportation.bronze.raw_files,SHARED volume - also used by transportation-bronze project (their trips_bronze ST + 4 dim CSVs live here)
+TABLE,bronze,raw_trips,transportation.bronze.raw_trips,150769 rows ingested from 193 CSV + 3 TSV files
+TABLE,bronze,quarantine_raw_trips,transportation.bronze.quarantine_raw_trips,73 rows - 16 crafted bad-data TSV rows + rescued originals in _rescued_data
+VIEW,bronze,v_rescued_quarantine_trips,transportation.bronze.v_rescued_quarantine_trips,Rescued-data lookup view (from add_hammer_fields.Sql)
+TABLE,meta,auto_loader_config,transportation.meta.auto_loader_config,3 config rows driving all layers - seed SQL in seed_data/sql/01
+NOTEBOOK,bronze,01_bronze_ingest,notebooks/01_bronze_ingest.ipynb,Config-driven Auto Loader bronze ingest (TSV autodetect + schema evolution + quarantine + OPTIMIZE)
+NOTEBOOK,silver,02_silver_transform_scd,notebooks/02_silver_transform_scd.py,Silver SCD transform driven by meta config (never executed yet)
+NOTEBOOK,gold,03_gold_serve_audit,notebooks/03_gold_serve_audit.py,Gold serve + audit driven by meta config (never executed yet)
+NOTEBOOK,bench,Bronze_Run_Benchmark,notebooks/Bronze_Run_Benchmark.ipynb,Bronze run quality gates benchmark (job task)
+NOTEBOOK,soft_hammer,bronze_soft_hammer_v7.3_fix2,notebooks/bronze_soft_hammer_v7.3_fix2.ipynb,Soft-hammer quarantine recovery - current job task target (flag-only on quarantine rows)
+NOTEBOOK,dqx,DQX_Quarantine_rows,notebooks/DQX_Quarantine_rows.ipynb,DQX profiler + coverage chart on quarantine table (job task)
+NOTEBOOK,testgen,trips_gen_2026-11-29,notebooks/trips_gen_2026-11-29.ipynb,Test trip data generator
+NOTEBOOK,soft_hammer,bronze_soft_hammer_v7.3_fix1,notebooks/bronze_soft_hammer_v7.3_fix1.py,Reference earlier fix iteration (CAST NULL issue)
+NOTEBOOK,soft_hammer,bronze_soft_hammer-v7-v3,notebooks/bronze_soft_hammer-v7-v3.ipynb,Reference reformatted 19-cell copy (config-read cell missing - known issue)
+NOTEBOOK,bronze,org_01_bronze_ingest,notebooks/org_01_bronze_ingest.py,Original pre-reformat bronze notebook (reference)
+NOTEBOOK,soft_hammer,discarded v6/v7/v7-v3,notebooks/discarded/,Earlier soft-hammer versions kept for reference only
+QUERY,,Verify_20261129.sql,queries/Verify_20261129.sql.dbquery.ipynb,Verification SQL after 11-29 runs
+QUERY,,add_hammer_fields.Sql,queries/add_hammer_fields.Sql.dbquery.ipynb,Adds hammer fields + rescued quarantine view
+JOB,,Meta AutoLoader Pipeline 01-03,job id 276096890814403,Manual-trigger serverless job - 6 notebook tasks
+JOB_TASK,1,bronze_ingest,job 276096890814403,Notebook 01_bronze_ingest
+JOB_TASK,2,silver_transform_scd,job 276096890814403,Depends on bronze_ingest
+JOB_TASK,3,gold_serve_audit,job 276096890814403,Depends on silver_transform_scd
+JOB_TASK,4,bronze_run_benchmark,job 276096890814403,Depends on bronze_ingest - runs parallel to silver-gold chain
+JOB_TASK,5,soft_hammer_brz,job 276096890814403,Depends on bronze_ingest - params transportation/bronze/quarantine_raw_trips
+JOB_TASK,6,DQX_QUARANTINE_ROWS,job 276096890814403,Depends on soft_hammer_brz
+JOB_JSON,,Meta_AutoLoader_Pipeline_01-03.json,jobs/Meta_AutoLoader_Pipeline_01-03.json,Job export - update notebook paths after cloning
+SEED_SQL,setup,00_setup_transportation.sql,seed_data/sql/00_setup_transportation.sql,Catalog + schemas + volumes
+SEED_SQL,config,01_auto_loader_config_seed.sql,seed_data/sql/01_auto_loader_config_seed.sql,CREATE TABLE + 3 config INSERTs
+RAW_FILES,,trips files,seed_data/trips/,196 files - 193 legacy CSV + 3 crafted bad-data TSV. NOTE: trips/ subfolder is ALSO read by transportation-bronze project trips_bronze ST (shared source)
+DOC,,steps_detauked.md,docs/steps_detauked.md,Detailed build steps
+DOC,,BRONZE_LOGIC_py_vs_sql.md,docs/BRONZE_LOGIC_py_vs_sql.md,Bronze logic Py vs SQL
+DOC,,SILVER LOGIC_py.md,docs/SILVER LOGIC_py.md,Silver logic notes
+DOC,,features mapping.md,docs/features mapping.md,Feature mapping
+DOC,,json config vs UI.md,docs/json config vs UI.md,Config-in-JSON vs UI comparison
+DOC,,Dynamic autoloader.md,docs/Dynamic autoloader.md,Dynamic autoloader design
+DOC,,Bronze_Test1.md,docs/Bronze_Test1.md,Bronze test notes
+DOC,,manual_run_v73.md,docs/manual_run_v73.md,Manual run v7.3 notes
+DOC,,meta_auto_loader_column_layer_mapping.xlsx,docs/meta_auto_loader_column_layer_mapping.xlsx,Column-layer mapping
+DOC,design,Brz_soft_recovery_hammer.md,docs/Brz_soft_recovery_hammer.md,Soft hammer design doc
+REVIEW,,pyspark_review_20261128_meta_autoloader.md,docs/reviews/,Review of 01/02/03 (2 High + 9 Med + 4 Low - fixes not applied)
+REVIEW,,pyspark_review_20261129_bronze_run_benchmark.md,docs/reviews/,Benchmark review (0 High + 2 Med + 4 Low)
+REVIEW,,pyspark_review_20261129_bronze_soft_hammer_v6.md,docs/reviews/,v6 review (0 High + 4 Med + 4 Low)
+REVIEW,,pyspark_review_20261130.md,docs/reviews/,DQX review (0 High + 1 Med + 3 Low)

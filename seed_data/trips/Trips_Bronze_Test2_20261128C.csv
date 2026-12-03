@@ -1,0 +1,4 @@
+trip_id,driver_id,rider_id,city,pickup_datetime,dropoff_datetime,distance_km,fare_amount,payment_type,rating
+TRP-900006,DRV-106,RDR-506,Chennai,2026-11-28 11:00:00,2026-11-28 11:18:00,5.3,150.00,CARD,4.7
+TRP-900007,DRV-107,RDR-507,Bengaluru,2026-11-28 11:30:00,2026-11-28 12:05:00,14.2,380.00,UPI,2.5,AC was not working during the trip
+TRP-900008,DRV-108,RDR-508,Chennai,2026-11-28 12:15:00,2026-11-28 12:35:00,6.8,175.00,CASH,3.2,Driver took a longer route

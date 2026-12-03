@@ -1,0 +1,5 @@
+trip_id,driver_id,rider_id,city,pickup_datetime,dropoff_datetime,distance_km,fare_amount,payment_type,rating
+TRP-900001,DRV-101,RDR-501,Chennai,2026-11-28 08:10:00,2026-11-28 08:32:00,8.4,240.00,UPI,5.0
+TRP-900002,DRV-102,RDR-502,Chennai,2026-11-28 08:45:00,2026-11-28 08:55:00,2.1,0.00,PROMO,4.5
+TRP-900003,DRV-103,RDR-503,Bengaluru,2026-11-28 09:00:00,2026-11-28 09:20:00,6.2,-125.50,CARD,4.0
+TRP-900004,DRV-104,RDR-504,Hyderabad,2026-11-28 09:15:00,2026-11-28 09:40:00,11.0,-45.00,CASH,3.0

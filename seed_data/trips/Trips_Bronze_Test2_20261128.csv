@@ -1,0 +1,4 @@
+trip_id,driver_id,rider_id,city,pickup_datetime,dropoff_datetime,distance_km,fare_amount,payment_type,rating,customer_comment
+TRP-900009,DRV-109,RDR-509,Hyderabad,2026-11-28 13:00:00,2026-11-28 13:22:00,9.1,260.00,UPI,4.9,
+TRP-900010,DRV-110,RDR-510,Chennai,2026-11-28 13:40:00,2026-11-28 14:10:00,12.0,310.00,CARD,3.5,Delayed pickup by 15 mins
+TRP-900011,DRV-111,RDR-511,Bengaluru,2026-11-28 14:20:00,2026-11-28 14:40:00,5.0,-90.00,UPI,2.0,Fare charged twice on cancellation

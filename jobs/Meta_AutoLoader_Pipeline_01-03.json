@@ -1,0 +1,15 @@
+{
+  "name": "Meta AutoLoader Pipeline 01-03",
+  "job_id_source": 276096890814403,
+  "note": "After cloning, update notebook_path values to your workspace path under Meta_AutoLoader/Source, then Jobs > Create Job > Import",
+  "max_concurrent_runs": 1,
+  "queue": {"enabled": true},
+  "tasks": [
+    {"task_key": "bronze_ingest", "notebook_task": {"notebook_path": "/Workspace/Users/vijaykumar.oracle@gmail.com/Meta_AutoLoader/Source/01_bronze_ingest"}},
+    {"task_key": "silver_transform_scd", "depends_on": [{"task_key": "bronze_ingest"}], "notebook_task": {"notebook_path": "/Workspace/Users/vijaykumar.oracle@gmail.com/Meta_AutoLoader/Source/02_silver_transform_scd"}},
+    {"task_key": "gold_serve_audit", "depends_on": [{"task_key": "silver_transform_scd"}], "notebook_task": {"notebook_path": "/Workspace/Users/vijaykumar.oracle@gmail.com/Meta_AutoLoader/Source/03_gold_serve_audit"}},
+    {"task_key": "bronze_run_benchmark", "depends_on": [{"task_key": "bronze_ingest"}], "notebook_task": {"notebook_path": "/Workspace/Users/vijaykumar.oracle@gmail.com/Meta_AutoLoader/Source/Bronze_Run_Benchmark"}},
+    {"task_key": "soft_hammer_brz", "depends_on": [{"task_key": "bronze_ingest"}], "notebook_task": {"notebook_path": "/Workspace/Users/vijaykumar.oracle@gmail.com/Meta_AutoLoader/Source/bronze_soft_hammer_v7.3_fix2", "base_parameters": {"catalog": "transportation", "schema": "bronze", "table_name": "quarantine_raw_trips"}}},
+    {"task_key": "DQX_QUARANTINE_ROWS", "depends_on": [{"task_key": "soft_hammer_brz"}], "notebook_task": {"notebook_path": "/Workspace/Users/vijaykumar.oracle@gmail.com/Meta_AutoLoader/Source/DQX_Quarantine_rows"}}
+  ]
+}
